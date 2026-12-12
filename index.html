@@ -680,6 +680,41 @@ main { padding: 0 0 50px; }
   font-size: 13px; font-weight: 700; text-decoration: none;
 }
 .td-cu-btn svg { flex: 0 0 auto; }
+.td-week {
+  margin: 12px 0 0; border: 1px solid var(--rule); border-radius: 14px;
+  background: var(--paper); padding: 14px 13px 13px; box-shadow: var(--shadow-sm);
+}
+.td-wk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.td-wk-title { font-size: 13px; font-weight: 700; color: var(--navy); }
+.td-wk-count { font-size: 12px; color: var(--ink-soft); }
+.td-wk-count b { font-family: "Noto Sans KR", sans-serif; font-weight: 800; font-size: 15px; color: var(--lime-deep); }
+.td-wk-range { font-size: 11.5px; color: var(--ink-soft); margin: 3px 0 10px; }
+.td-wk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.td-wk-day {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
+  border: 1px solid var(--rule); border-radius: 10px; background: #FFFFFF;
+  padding: 7px 1px 8px; cursor: pointer; font-family: inherit;
+}
+.td-wk-wd { font-size: 10.5px; color: var(--ink-soft); line-height: 1; }
+.td-wk-dt { font-family: "Noto Sans KR", sans-serif; font-size: 14px; font-weight: 700; color: var(--navy); line-height: 1; }
+.td-wk-day.is-sun .td-wk-wd, .td-wk-day.is-sun .td-wk-dt { color: #C0392B; }
+.td-wk-day.is-future .td-wk-dt { color: #9FAEC0; }
+.td-wk-day.is-future .td-wk-wd { color: #B3BFCC; }
+.td-wk-mk {
+  width: 16px; height: 16px; border-radius: 5px; position: relative;
+  border: 1.6px solid #C8D4E2; background: #FFFFFF;
+}
+.td-wk-mk::after {
+  content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px;
+  border: solid #FFFFFF; border-width: 0 2px 2px 0; transform: rotate(42deg); opacity: 0;
+}
+.td-wk-day.is-done { background: #F4FBE7; border-color: #CBE79A; }
+.td-wk-day.is-done .td-wk-mk { background: var(--lime); border-color: var(--lime-deep); }
+.td-wk-day.is-done .td-wk-mk::after { opacity: 1; }
+.td-wk-day.is-today { border-color: var(--sky); box-shadow: 0 0 0 1px var(--sky) inset; }
+.td-wk-day.is-off { visibility: hidden; pointer-events: none; }
+.td-wk-sub { font-size: 11.5px; color: var(--ink-soft); line-height: 1.55; margin: 10px 0 0; word-break: keep-all; }
+.td-wk-sub b { font-family: "Noto Sans KR", sans-serif; font-weight: 800; color: #C0392B; }
 .td-note a { color: var(--navy); font-weight: 700; }
 
 .td-submit {
@@ -720,7 +755,7 @@ main { padding: 0 0 50px; }
 .td-note { font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; margin: 12px 0 0; }
 
 @media print {
-  .topbar, .tabbar, .hero, .subtabbar, .share-block, .totop, .site-footer, .print-btn, .commit-cta, .subtabbar-wrap, .td-today-btn, .td-foot, .td-submit, .td-catchup, .td-read-btn, .td-chips { display: none !important; }
+  .topbar, .tabbar, .hero, .subtabbar, .share-block, .totop, .site-footer, .print-btn, .commit-cta, .subtabbar-wrap, .td-today-btn, .td-foot, .td-submit, .td-catchup, .td-read-btn, .td-chips, .td-week { display: none !important; }
   .td-month { break-inside: avoid; }
   .td-month > summary { padding: 8px 0; }
   body { background: #FFFFFF; padding: 0; }
@@ -802,6 +837,16 @@ main { padding: 0 0 50px; }
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           그날 본문 읽기
         </a>
+      </div>
+
+      <div class="td-week" id="tdWeek">
+        <div class="td-wk-head">
+          <span class="td-wk-title">이번 주 점검</span>
+          <span class="td-wk-count"><b id="tdWkDone">0</b> / <span id="tdWkTotal">7</span>일</span>
+        </div>
+        <p class="td-wk-range" id="tdWkRange">&nbsp;</p>
+        <div class="td-wk-grid" id="tdWkGrid"></div>
+        <p class="td-wk-sub" id="tdWkSub">&nbsp;</p>
       </div>
 
       <details class="td-month" data-td-month="2026-12" open>
@@ -4171,6 +4216,8 @@ window.addEventListener('hashchange', openFromHash);
       }
     }
 
+    renderWeek();
+
     if (typeof syncSubmit === 'function') syncSubmit();
 
     if (todayRow && todayEl) {
@@ -4195,6 +4242,94 @@ window.addEventListener('hashchange', openFromHash);
     todayBtn.addEventListener('click', function () { toggle(tk); });
   }
 
+
+  /* ----- 이번 주 점검 ----- */
+  var WD1 = ['일', '월', '화', '수', '목', '금', '토'];
+  var wkCells = [];
+  var wkGrid = document.getElementById('tdWkGrid');
+
+  function ymd(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  (function buildWeek() {
+    if (!wkGrid) return;
+    var base = tk;
+    var firstKey = days[0].getAttribute('data-td');
+    var lastKey = days[total - 1].getAttribute('data-td');
+    if (base < firstKey) base = firstKey;
+    if (base > lastKey) base = lastKey;
+    var bp = base.split('-');
+    var sun = new Date(+bp[0], +bp[1] - 1, +bp[2]);
+    sun.setDate(sun.getDate() - sun.getDay());
+    var map = {};
+    days.forEach(function (b) { map[b.getAttribute('data-td')] = b; });
+    for (var i = 0; i < 7; i++) {
+      var cur = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + i);
+      var key = ymd(cur);
+      var row = map[key] || null;
+      var cls = 'td-wk-day';
+      if (i === 0) cls += ' is-sun';
+      if (!row) cls += ' is-off';
+      if (key === tk) cls += ' is-today';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = cls;
+      btn.innerHTML = '<span class="td-wk-wd">' + WD1[i] + '</span>'
+        + '<span class="td-wk-dt">' + cur.getDate() + '</span>'
+        + '<span class="td-wk-mk" aria-hidden="true"></span>';
+      if (row) {
+        btn.setAttribute('data-td', key);
+        btn.title = (cur.getMonth() + 1) + '월 ' + cur.getDate() + '일 · '
+          + row.querySelector('.td-text').textContent;
+        btn.addEventListener('click', function () { toggle(this.getAttribute('data-td')); });
+        wkCells.push(btn);
+      } else {
+        btn.setAttribute('aria-hidden', 'true');
+        btn.tabIndex = -1;
+      }
+      wkGrid.appendChild(btn);
+    }
+    var wrap = document.getElementById('tdWeek');
+    if (!wkCells.length) { if (wrap) wrap.hidden = true; return; }
+    var rg = document.getElementById('tdWkRange');
+    if (rg) {
+      var a = wkCells[0].getAttribute('data-td').split('-');
+      var z = wkCells[wkCells.length - 1].getAttribute('data-td').split('-');
+      rg.innerHTML = (+a[1]) + '월 ' + (+a[2]) + '일 &ndash; ' + (+z[1]) + '월 ' + (+z[2]) + '일';
+    }
+    var tt = document.getElementById('tdWkTotal');
+    if (tt) tt.textContent = wkCells.length;
+  })();
+
+  function renderWeek() {
+    if (!wkCells.length) return;
+    var n = 0, left = 0, missed = [];
+    wkCells.forEach(function (c) {
+      var key = c.getAttribute('data-td');
+      var on = !!done[key];
+      var future = key > tk;
+      c.classList.toggle('is-done', on);
+      c.classList.toggle('is-future', future && !on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) n++;
+      else if (future) left++;
+      else missed.push(c.querySelector('.td-wk-wd').textContent);
+    });
+    var dn = document.getElementById('tdWkDone');
+    if (dn) dn.textContent = n;
+    var sb = document.getElementById('tdWkSub');
+    if (!sb) return;
+    if (missed.length) {
+      sb.innerHTML = '아직 표시하지 않은 날 <b>' + missed.length + '</b>일'
+        + (missed.length <= 3 ? ' &middot; ' + missed.join('&middot;') + '요일' : '')
+        + '. 네모를 눌러 표시하세요.';
+    } else if (left) {
+      sb.innerHTML = '여기까지 모두 읽으셨습니다. 이번 주 남은 날 ' + left + '일.';
+    } else {
+      sb.innerHTML = '이번 주를 모두 읽으셨습니다.';
+    }
+  }
 
   /* ----- 통독 제출 ----- */
   var NAME_KEY = 'otReadingPlanName';
