@@ -648,6 +648,36 @@ main { padding: 0 0 50px; }
 .td-day.is-today { background: #F0F7FF; }
 .td-day.is-today .td-text { font-weight: 700; }
 
+.td-submit {
+  margin: 18px 0 0; border: 1px solid var(--rule); border-radius: 14px;
+  background: var(--panel); padding: 16px; box-shadow: var(--shadow-sm);
+}
+.td-sub-title { font-size: 13px; font-weight: 700; color: var(--navy); margin: 0 0 4px; }
+.td-sub-desc { font-size: 11.5px; color: var(--ink-soft); line-height: 1.55; margin: 0 0 12px; }
+.td-sub-row { display: flex; gap: 8px; margin: 0 0 9px; }
+.td-input {
+  flex: 1 1 0; min-width: 0; font-family: inherit; font-size: 14px; color: var(--ink);
+  border: 1px solid #D4DEEA; border-radius: 10px; padding: 11px 12px; background: #FFFFFF;
+  -webkit-appearance: none; appearance: none;
+}
+.td-input:focus { outline: 2px solid var(--sky-light); outline-offset: -1px; }
+.td-select {
+  flex: 1 1 0; padding-right: 30px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235B6572' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
+.td-sub-btn {
+  width: 100%; border: 0; border-radius: 11px; padding: 13px 10px; cursor: pointer;
+  font-family: inherit; font-size: 14.5px; font-weight: 700; color: #FFFFFF;
+  background: var(--navy); display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+}
+.td-sub-btn:hover { box-shadow: var(--shadow-md); }
+.td-sub-btn svg { flex: 0 0 auto; }
+.td-sub-note { font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; margin: 10px 0 0; }
+.td-sub-note b { color: var(--lime-deep); font-family: "Noto Sans KR", sans-serif; font-weight: 800; }
+.td-sub-note.is-ok { color: var(--lime-deep); font-weight: 700; }
+.td-sub-note.is-warn { color: #C0392B; }
+
 .td-foot { display: flex; gap: 8px; margin: 18px 0 2px; }
 .td-foot button {
   flex: 1 1 0; border: 1px solid var(--rule); background: var(--paper); border-radius: 10px;
@@ -656,7 +686,7 @@ main { padding: 0 0 50px; }
 .td-note { font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; margin: 12px 0 0; }
 
 @media print {
-  .topbar, .tabbar, .hero, .subtabbar, .share-block, .totop, .site-footer, .print-btn, .commit-cta, .subtabbar-wrap, .td-today-btn, .td-foot { display: none !important; }
+  .topbar, .tabbar, .hero, .subtabbar, .share-block, .totop, .site-footer, .print-btn, .commit-cta, .subtabbar-wrap, .td-today-btn, .td-foot, .td-submit { display: none !important; }
   .td-month { break-inside: avoid; }
   .td-month > summary { padding: 8px 0; }
   body { background: #FFFFFF; padding: 0; }
@@ -1203,6 +1233,24 @@ main { padding: 0 0 50px; }
           </button>
         </div>
       </details>
+
+      <div class="td-submit">
+        <p class="td-sub-title">통독 제출</p>
+        <p class="td-sub-desc">한 달에 한 번, 읽은 일수를 교회에 알려 주세요. 매일 하는 체크는 제출하지 않아도 그대로 남습니다.</p>
+        <div class="td-sub-row">
+          <input class="td-input" id="tdName" type="text" autocomplete="name" placeholder="이름" maxlength="20">
+          <select class="td-input td-select" id="tdMonth" aria-label="제출할 달">
+            <option value="2026-12">2026년 12월</option>
+            <option value="2027-01">2027년 1월</option>
+            <option value="2027-02">2027년 2월</option>
+          </select>
+        </div>
+        <button class="td-sub-btn" id="tdSubmit" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          <span id="tdSubmitLabel">제출하기</span>
+        </button>
+        <p class="td-sub-note" id="tdSubmitNote">읽은 일수 <b id="tdMonthCount">0</b>일이 함께 전달됩니다.</p>
+      </div>
 
       <div class="td-foot">
         <button type="button" onclick="window.print()">통독표 인쇄하기</button>
@@ -3930,6 +3978,17 @@ window.addEventListener('hashchange', openFromHash);
 /* ===== 구약성경 통독 체크 ===== */
 (function () {
   var KEY = 'otReadingPlan2026';
+  /* 통독 제출 — 구글 폼을 만들면 아래 네 줄만 채우면 폼으로 바로 연결됩니다.
+     url 은 폼의 '링크 보내기' 주소(.../viewform), entry 번호는 폼에서
+     '미리 채워진 링크 가져오기'로 만든 주소에 들어 있는 entry.XXXXXXXXX 값입니다.
+     비워 두면 제출 내용을 복사/공유하는 방식으로 동작합니다. */
+  var SUBMIT = {
+    url: '',
+    nameField: '',
+    monthField: '',
+    countField: ''
+  };
+
   var days = [].slice.call(document.querySelectorAll('.td-day[data-td]'));
   if (!days.length) return;
   var total = days.length;
@@ -4006,6 +4065,8 @@ window.addEventListener('hashchange', openFromHash);
       if (b) b.textContent = c;
     });
 
+    if (typeof syncSubmit === 'function') syncSubmit();
+
     if (todayRow && todayEl) {
       var on = !!done[tk];
       todayEl.classList.toggle('is-done', on);
@@ -4026,6 +4087,103 @@ window.addEventListener('hashchange', openFromHash);
 
   if (todayBtn && todayRow) {
     todayBtn.addEventListener('click', function () { toggle(tk); });
+  }
+
+
+  /* ----- 통독 제출 ----- */
+  var NAME_KEY = 'otReadingPlanName';
+  var nameEl = document.getElementById('tdName');
+  var monthEl = document.getElementById('tdMonth');
+  var subBtn = document.getElementById('tdSubmit');
+  var subLabel = document.getElementById('tdSubmitLabel');
+  var subNote = document.getElementById('tdSubmitNote');
+  var monthCountEl = document.getElementById('tdMonthCount');
+
+  function monthTotal(ym) {
+    var m = document.querySelector('.td-month[data-td-month="' + ym + '"]');
+    return m ? m.querySelectorAll('.td-day').length : 0;
+  }
+  function monthDone(ym) {
+    var n = 0;
+    Object.keys(done).forEach(function (d) { if (d.indexOf(ym + '-') === 0) n++; });
+    return n;
+  }
+  function monthLabel(ym) {
+    return (+ym.split('-')[1]) + '월';
+  }
+
+  function syncSubmit() {
+    if (!monthEl) return;
+    var ym = monthEl.value;
+    if (subLabel) subLabel.textContent = monthLabel(ym) + ' 통독 제출하기';
+    if (monthCountEl) monthCountEl.textContent = monthDone(ym);
+    if (subNote) {
+      subNote.className = 'td-sub-note';
+      subNote.innerHTML = monthLabel(ym) + ' 읽은 일수 <b id="tdMonthCount">' + monthDone(ym) + '</b>일 / ' + monthTotal(ym) + '일이 함께 전달됩니다.';
+      monthCountEl = document.getElementById('tdMonthCount');
+    }
+  }
+
+  if (monthEl) {
+    var tm = tk.slice(0, 7);
+    var has = false;
+    [].forEach.call(monthEl.options, function (o) { if (o.value === tm) has = true; });
+    monthEl.value = has ? tm : '2026-12';
+    monthEl.addEventListener('change', syncSubmit);
+  }
+  if (nameEl) {
+    try { nameEl.value = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+    nameEl.addEventListener('change', function () {
+      try { localStorage.setItem(NAME_KEY, nameEl.value.trim()); } catch (e) {}
+    });
+  }
+
+  function note(msg, cls) {
+    if (!subNote) return;
+    subNote.className = 'td-sub-note' + (cls ? ' ' + cls : '');
+    subNote.textContent = msg;
+    if (!cls) return;
+    setTimeout(syncSubmit, 4000);
+  }
+
+  if (subBtn) {
+    subBtn.addEventListener('click', function () {
+      var nm = (nameEl && nameEl.value || '').trim();
+      if (!nm) {
+        note('먼저 이름을 적어 주세요.', 'is-warn');
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      try { localStorage.setItem(NAME_KEY, nm); } catch (e) {}
+      var ym = monthEl ? monthEl.value : '2026-12';
+      var cnt = monthDone(ym);
+      var tot = monthTotal(ym);
+      var mLabel = ym.split('-')[0] + '년 ' + monthLabel(ym);
+
+      if (SUBMIT.url && SUBMIT.nameField) {
+        var u = SUBMIT.url + (SUBMIT.url.indexOf('?') > -1 ? '&' : '?') + 'usp=pp_url'
+          + '&' + SUBMIT.nameField + '=' + encodeURIComponent(nm);
+        if (SUBMIT.monthField) u += '&' + SUBMIT.monthField + '=' + encodeURIComponent(mLabel);
+        if (SUBMIT.countField) u += '&' + SUBMIT.countField + '=' + encodeURIComponent(cnt);
+        window.open(u, '_blank', 'noopener');
+        note('제출 화면을 열었습니다. 마지막에 제출 버튼을 눌러 주세요.', 'is-ok');
+        return;
+      }
+
+      var text = '구약성경 통독 ' + mLabel + '\n' + nm + ' · ' + cnt + '일 / ' + tot + '일';
+      var ok = function () { note('제출 내용을 복사했습니다. 교회 담당자에게 붙여넣어 보내 주세요.', 'is-ok'); };
+      if (navigator.share) {
+        navigator.share({ title: '구약성경 통독 ' + mLabel, text: text }).then(function () {
+          note('제출 내용을 보냈습니다.', 'is-ok');
+        }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(function () {
+          note('복사하지 못했습니다. ' + text, 'is-warn');
+        });
+      } else {
+        note(text, 'is-ok');
+      }
+    });
   }
 
   var reset = document.getElementById('tdReset');
