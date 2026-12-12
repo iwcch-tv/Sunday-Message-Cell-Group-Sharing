@@ -1334,20 +1334,30 @@ main { padding: 0 0 50px; }
 
       <div class="td-submit">
         <p class="td-sub-title">통독 제출</p>
-        <p class="td-sub-desc">한 달에 한 번, 읽은 일수를 교회에 알려 주세요. 매일 하는 체크는 제출하지 않아도 그대로 남습니다.</p>
+        <p class="td-sub-desc">한 주에 한 번, 읽은 일수를 교회에 알려 주세요. 매일 하는 체크는 제출하지 않아도 그대로 남습니다.</p>
         <div class="td-sub-row">
           <input class="td-input" id="tdName" type="text" autocomplete="name" placeholder="이름" maxlength="20">
-          <select class="td-input td-select" id="tdMonth" aria-label="제출할 달">
-            <option value="2026-12">2026년 12월</option>
-            <option value="2027-01">2027년 1월</option>
-            <option value="2027-02">2027년 2월</option>
+          <select class="td-input td-select" id="tdWeekSel" aria-label="제출할 주">
+            <option value="2026-12-01|2026-12-05" data-n="1" data-send="1주차 (12/1~12/5)" data-range="12월 1일~5일">1주차</option>
+            <option value="2026-12-06|2026-12-12" data-n="2" data-send="2주차 (12/6~12/12)" data-range="12월 6일~12일">2주차</option>
+            <option value="2026-12-13|2026-12-19" data-n="3" data-send="3주차 (12/13~12/19)" data-range="12월 13일~19일">3주차</option>
+            <option value="2026-12-20|2026-12-26" data-n="4" data-send="4주차 (12/20~12/26)" data-range="12월 20일~26일">4주차</option>
+            <option value="2026-12-27|2027-01-02" data-n="5" data-send="5주차 (12/27~1/2)" data-range="12월 27일~1월 2일">5주차</option>
+            <option value="2027-01-03|2027-01-09" data-n="6" data-send="6주차 (1/3~1/9)" data-range="1월 3일~9일">6주차</option>
+            <option value="2027-01-10|2027-01-16" data-n="7" data-send="7주차 (1/10~1/16)" data-range="1월 10일~16일">7주차</option>
+            <option value="2027-01-17|2027-01-23" data-n="8" data-send="8주차 (1/17~1/23)" data-range="1월 17일~23일">8주차</option>
+            <option value="2027-01-24|2027-01-30" data-n="9" data-send="9주차 (1/24~1/30)" data-range="1월 24일~30일">9주차</option>
+            <option value="2027-01-31|2027-02-06" data-n="10" data-send="10주차 (1/31~2/6)" data-range="1월 31일~2월 6일">10주차</option>
+            <option value="2027-02-07|2027-02-13" data-n="11" data-send="11주차 (2/7~2/13)" data-range="2월 7일~13일">11주차</option>
+            <option value="2027-02-14|2027-02-20" data-n="12" data-send="12주차 (2/14~2/20)" data-range="2월 14일~20일">12주차</option>
+            <option value="2027-02-21|2027-02-28" data-n="13" data-send="13주차 (2/21~2/28)" data-range="2월 21일~28일">13주차</option>
           </select>
         </div>
         <button class="td-sub-btn" id="tdSubmit" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
           <span id="tdSubmitLabel">제출하기</span>
         </button>
-        <p class="td-sub-note" id="tdSubmitNote">읽은 일수 <b id="tdMonthCount">0</b>일이 함께 전달됩니다.</p>
+        <p class="td-sub-note" id="tdSubmitNote">읽은 일수 <b id="tdWeekCount">0</b>일이 함께 전달됩니다.</p>
       </div>
 
       <div class="td-foot">
@@ -4334,43 +4344,58 @@ window.addEventListener('hashchange', openFromHash);
   /* ----- 통독 제출 ----- */
   var NAME_KEY = 'otReadingPlanName';
   var nameEl = document.getElementById('tdName');
-  var monthEl = document.getElementById('tdMonth');
+  var weekEl = document.getElementById('tdWeekSel');
   var subBtn = document.getElementById('tdSubmit');
   var subLabel = document.getElementById('tdSubmitLabel');
   var subNote = document.getElementById('tdSubmitNote');
-  var monthCountEl = document.getElementById('tdMonthCount');
+  var weekCountEl = document.getElementById('tdWeekCount');
 
-  function monthTotal(ym) {
-    var m = document.querySelector('.td-month[data-td-month="' + ym + '"]');
-    return m ? m.querySelectorAll('.td-day').length : 0;
+  function wkOpt(v) {
+    if (!weekEl) return null;
+    var found = null;
+    [].forEach.call(weekEl.options, function (o) { if (o.value === v) found = o; });
+    return found;
   }
-  function monthDone(ym) {
-    var n = 0;
-    Object.keys(done).forEach(function (d) { if (d.indexOf(ym + '-') === 0) n++; });
+  function wkTotal(v) {
+    var p = (v || '').split('|'), n = 0;
+    days.forEach(function (d) {
+      var k = d.getAttribute('data-td');
+      if (k >= p[0] && k <= p[1]) n++;
+    });
     return n;
   }
-  function monthLabel(ym) {
-    return (+ym.split('-')[1]) + '월';
+  function wkDone(v) {
+    var p = (v || '').split('|'), n = 0;
+    Object.keys(done).forEach(function (k) { if (k >= p[0] && k <= p[1]) n++; });
+    return n;
+  }
+  function wkAttr(v, name) {
+    var o = wkOpt(v);
+    return o ? (o.getAttribute(name) || '') : '';
   }
 
   function syncSubmit() {
-    if (!monthEl) return;
-    var ym = monthEl.value;
-    if (subLabel) subLabel.textContent = monthLabel(ym) + ' 통독 제출하기';
-    if (monthCountEl) monthCountEl.textContent = monthDone(ym);
+    if (!weekEl) return;
+    var v = weekEl.value;
+    var n = wkDone(v);
+    if (subLabel) subLabel.textContent = wkAttr(v, 'data-n') + '주차 통독 제출하기';
+    if (weekCountEl) weekCountEl.textContent = n;
     if (subNote) {
       subNote.className = 'td-sub-note';
-      subNote.innerHTML = monthLabel(ym) + ' 읽은 일수 <b id="tdMonthCount">' + monthDone(ym) + '</b>일 / ' + monthTotal(ym) + '일이 함께 전달됩니다.';
-      monthCountEl = document.getElementById('tdMonthCount');
+      subNote.innerHTML = wkAttr(v, 'data-range') + ' &middot; 읽은 일수 <b id="tdWeekCount">'
+        + n + '</b>일 / ' + wkTotal(v) + '일이 함께 전달됩니다.';
+      weekCountEl = document.getElementById('tdWeekCount');
     }
   }
 
-  if (monthEl) {
-    var tm = tk.slice(0, 7);
-    var has = false;
-    [].forEach.call(monthEl.options, function (o) { if (o.value === tm) has = true; });
-    monthEl.value = has ? tm : '2026-12';
-    monthEl.addEventListener('change', syncSubmit);
+  if (weekEl) {
+    var pick = weekEl.options[0].value;
+    [].forEach.call(weekEl.options, function (o) {
+      var q = o.value.split('|');
+      if (tk >= q[0]) pick = o.value;
+    });
+    weekEl.value = pick;
+    weekEl.addEventListener('change', syncSubmit);
   }
   if (nameEl) {
     try { nameEl.value = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
@@ -4396,10 +4421,10 @@ window.addEventListener('hashchange', openFromHash);
         return;
       }
       try { localStorage.setItem(NAME_KEY, nm); } catch (e) {}
-      var ym = monthEl ? monthEl.value : '2026-12';
-      var cnt = monthDone(ym);
-      var tot = monthTotal(ym);
-      var mLabel = ym.split('-')[0] + '년 ' + monthLabel(ym);
+      var wv = weekEl ? weekEl.value : '';
+      var cnt = wkDone(wv);
+      var tot = wkTotal(wv);
+      var mLabel = wkAttr(wv, 'data-send');
 
       if (SUBMIT.url && SUBMIT.nameField) {
         var u = SUBMIT.url + (SUBMIT.url.indexOf('?') > -1 ? '&' : '?') + 'usp=pp_url'
