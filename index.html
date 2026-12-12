@@ -688,7 +688,18 @@ main { padding: 0 0 50px; }
 .td-wk-title { font-size: 13px; font-weight: 700; color: var(--navy); }
 .td-wk-count { font-size: 12px; color: var(--ink-soft); }
 .td-wk-count b { font-family: "Noto Sans KR", sans-serif; font-weight: 800; font-size: 15px; color: var(--lime-deep); }
-.td-wk-range { font-size: 11.5px; color: var(--ink-soft); margin: 3px 0 10px; }
+.td-wk-nav { display: flex; align-items: center; gap: 8px; margin: 9px 0 11px; }
+.td-wk-arrow {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; padding: 0;
+  border: 1px solid var(--rule); background: #FFFFFF; color: var(--navy); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.td-wk-arrow[disabled] { opacity: .3; cursor: default; }
+.td-wk-when { flex: 1 1 auto; min-width: 0; text-align: center; }
+.td-wk-when b { font-family: "Noto Sans KR", sans-serif; font-size: 14px; font-weight: 800; color: var(--navy); }
+.td-wk-when i { font-style: normal; font-size: 11.5px; color: var(--ink-soft); margin-left: 5px; }
+.td-wk-send { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rule); }
+.td-wk-send .td-input { width: 100%; margin: 0 0 8px; }
 .td-wk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .td-wk-day {
   display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
@@ -841,12 +852,28 @@ main { padding: 0 0 50px; }
 
       <div class="td-week" id="tdWeek">
         <div class="td-wk-head">
-          <span class="td-wk-title">이번 주 점검</span>
+          <span class="td-wk-title">주간 점검과 제출</span>
           <span class="td-wk-count"><b id="tdWkDone">0</b> / <span id="tdWkTotal">7</span>일</span>
         </div>
-        <p class="td-wk-range" id="tdWkRange">&nbsp;</p>
+        <div class="td-wk-nav">
+          <button class="td-wk-arrow" id="tdWkPrev" type="button" aria-label="이전 주">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="td-wk-when"><b id="tdWkNo">&ndash;</b><i id="tdWkRange">&nbsp;</i></span>
+          <button class="td-wk-arrow" id="tdWkNext" type="button" aria-label="다음 주">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
         <div class="td-wk-grid" id="tdWkGrid"></div>
         <p class="td-wk-sub" id="tdWkSub">&nbsp;</p>
+        <div class="td-wk-send">
+          <input class="td-input" id="tdName" type="text" autocomplete="name" placeholder="이름" maxlength="20">
+          <button class="td-sub-btn" id="tdSubmit" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <span id="tdSubmitLabel">제출하기</span>
+          </button>
+          <p class="td-sub-note" id="tdSubmitNote">한 주에 한 번 보내 주세요. 이름과 읽은 일수가 함께 전달됩니다.</p>
+        </div>
       </div>
 
       <details class="td-month" data-td-month="2026-12" open>
@@ -1331,34 +1358,6 @@ main { padding: 0 0 50px; }
           </button>
         </div>
       </details>
-
-      <div class="td-submit">
-        <p class="td-sub-title">통독 제출</p>
-        <p class="td-sub-desc">한 주에 한 번, 읽은 일수를 교회에 알려 주세요. 매일 하는 체크는 제출하지 않아도 그대로 남습니다.</p>
-        <div class="td-sub-row">
-          <input class="td-input" id="tdName" type="text" autocomplete="name" placeholder="이름" maxlength="20">
-          <select class="td-input td-select" id="tdWeekSel" aria-label="제출할 주">
-            <option value="2026-12-01|2026-12-05" data-n="1" data-send="1주차 (12/1~12/5)" data-range="12월 1일~5일">1주차</option>
-            <option value="2026-12-06|2026-12-12" data-n="2" data-send="2주차 (12/6~12/12)" data-range="12월 6일~12일">2주차</option>
-            <option value="2026-12-13|2026-12-19" data-n="3" data-send="3주차 (12/13~12/19)" data-range="12월 13일~19일">3주차</option>
-            <option value="2026-12-20|2026-12-26" data-n="4" data-send="4주차 (12/20~12/26)" data-range="12월 20일~26일">4주차</option>
-            <option value="2026-12-27|2027-01-02" data-n="5" data-send="5주차 (12/27~1/2)" data-range="12월 27일~1월 2일">5주차</option>
-            <option value="2027-01-03|2027-01-09" data-n="6" data-send="6주차 (1/3~1/9)" data-range="1월 3일~9일">6주차</option>
-            <option value="2027-01-10|2027-01-16" data-n="7" data-send="7주차 (1/10~1/16)" data-range="1월 10일~16일">7주차</option>
-            <option value="2027-01-17|2027-01-23" data-n="8" data-send="8주차 (1/17~1/23)" data-range="1월 17일~23일">8주차</option>
-            <option value="2027-01-24|2027-01-30" data-n="9" data-send="9주차 (1/24~1/30)" data-range="1월 24일~30일">9주차</option>
-            <option value="2027-01-31|2027-02-06" data-n="10" data-send="10주차 (1/31~2/6)" data-range="1월 31일~2월 6일">10주차</option>
-            <option value="2027-02-07|2027-02-13" data-n="11" data-send="11주차 (2/7~2/13)" data-range="2월 7일~13일">11주차</option>
-            <option value="2027-02-14|2027-02-20" data-n="12" data-send="12주차 (2/14~2/20)" data-range="2월 14일~20일">12주차</option>
-            <option value="2027-02-21|2027-02-28" data-n="13" data-send="13주차 (2/21~2/28)" data-range="2월 21일~28일">13주차</option>
-          </select>
-        </div>
-        <button class="td-sub-btn" id="tdSubmit" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-          <span id="tdSubmitLabel">제출하기</span>
-        </button>
-        <p class="td-sub-note" id="tdSubmitNote">읽은 일수 <b id="tdWeekCount">0</b>일이 함께 전달됩니다.</p>
-      </div>
 
       <div class="td-foot">
         <button type="button" onclick="window.print()">통독표 인쇄하기</button>
@@ -3730,8 +3729,8 @@ main { padding: 0 0 50px; }
         <div class="info-row"><dt>원로목사</dt><dd>이광우</dd></div>
         <div class="info-row"><dt>교육목사</dt><dd>이철기 &middot; 최다윗</dd></div>
         <div class="info-row"><dt>찬양간사</dt><dd>허은율</dd></div>
-        <div class="info-row"><dt>시무장로</dt><dd>이경근 &middot; 이기정 &middot; 장춘식</dd></div>
-        <div class="info-row"><dt>원로장로</dt><dd>오병두</dd></div>
+        <div class="info-row"><dt>시무장로</dt><dd>이기정 &middot; 장춘식</dd></div>
+        <div class="info-row"><dt>원로장로</dt><dd>오병두 &middot; 이경근</dd></div>
         <div class="info-row"><dt>은퇴장로</dt><dd>안승화 &middot; 이효진</dd></div>
       </dl>
 
@@ -3739,11 +3738,11 @@ main { padding: 0 0 50px; }
       <dl class="info-list">
         <div class="info-row info-row--list">
           <dt>국내</dt>
-          <dd>양주 링크처치(김정)<br>강릉 주의숲교회(김명석)</dd>
+          <dd>양주 링크처치(김정)<br>강릉 주의숲교회(김명석)<br>파주 더함께교회(김경선)</dd>
         </div>
         <div class="info-row info-row--list">
           <dt>해외</dt>
-          <dd>마다가스카르(이재헌)<br>필리핀 시나뽁교회(멜빈 레몰리노)<br>필리핀 장로회중앙선교 신학대학(마리아 헤수사 김휴성)</dd>
+          <dd>마다가스카르(이재헌)<br>몽골 울란바토르(김기국)<br>필리핀 시나뽁교회(멜빈 레볼리노)<br>필리핀 장로회중앙선교 신학대학(마리아 헤수사 김휴성)</dd>
         </div>
       </dl>
 
@@ -4228,8 +4227,6 @@ window.addEventListener('hashchange', openFromHash);
 
     renderWeek();
 
-    if (typeof syncSubmit === 'function') syncSubmit();
-
     if (todayRow && todayEl) {
       var on = !!done[tk];
       todayEl.classList.toggle('is-done', on);
@@ -4253,39 +4250,78 @@ window.addEventListener('hashchange', openFromHash);
   }
 
 
-  /* ----- 이번 주 점검 ----- */
+  /* ----- 주간 점검과 제출 ----- */
+  var NAME_KEY = 'otReadingPlanName';
   var WD1 = ['일', '월', '화', '수', '목', '금', '토'];
-  var wkCells = [];
   var wkGrid = document.getElementById('tdWkGrid');
+  var nameEl = document.getElementById('tdName');
+  var subBtn = document.getElementById('tdSubmit');
+  var subLabel = document.getElementById('tdSubmitLabel');
+  var subNote = document.getElementById('tdSubmitNote');
+  var prevBtn = document.getElementById('tdWkPrev');
+  var nextBtn = document.getElementById('tdWkNext');
+  var wkCells = [];
+  var builtIdx = -1;
 
   function ymd(d) {
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
+  function toDate(k) {
+    var q = k.split('-');
+    return new Date(+q[0], +q[1] - 1, +q[2]);
+  }
 
-  (function buildWeek() {
-    if (!wkGrid) return;
-    var base = tk;
-    var firstKey = days[0].getAttribute('data-td');
-    var lastKey = days[total - 1].getAttribute('data-td');
-    if (base < firstKey) base = firstKey;
-    if (base > lastKey) base = lastKey;
-    var bp = base.split('-');
-    var sun = new Date(+bp[0], +bp[1] - 1, +bp[2]);
+  /* 90일을 일요일 기준 주로 나눈다. 끝자락 토막은 앞 주에 붙인다. */
+  var weeks = (function () {
+    var out = [], cur = [];
+    days.forEach(function (b) {
+      var k = b.getAttribute('data-td');
+      if (toDate(k).getDay() === 0 && cur.length) { out.push(cur); cur = []; }
+      cur.push(k);
+    });
+    if (cur.length) out.push(cur);
+    if (out.length > 1 && out[out.length - 1].length < 4) {
+      var tail = out.pop();
+      out[out.length - 1] = out[out.length - 1].concat(tail);
+    }
+    return out;
+  })();
+
+  var wkIdx = 0;
+  weeks.forEach(function (w, i) { if (tk >= w[0]) wkIdx = i; });
+
+  function wkDoneCount(i) {
+    var n = 0;
+    weeks[i].forEach(function (k) { if (done[k]) n++; });
+    return n;
+  }
+  function rangeLabel(i) {
+    var w = weeks[i], a = w[0].split('-'), z = w[w.length - 1].split('-');
+    return (+a[1]) + '월 ' + (+a[2]) + '일~' + ((+a[1]) === (+z[1]) ? '' : (+z[1]) + '월 ') + (+z[2]) + '일';
+  }
+  function sendLabel(i) {
+    var w = weeks[i], a = w[0].split('-'), z = w[w.length - 1].split('-');
+    return (i + 1) + '주차 (' + (+a[1]) + '/' + (+a[2]) + '~' + (+z[1]) + '/' + (+z[2]) + ')';
+  }
+
+  function buildWeekGrid() {
+    var w = weeks[wkIdx];
+    var sun = toDate(w[0]);
     sun.setDate(sun.getDate() - sun.getDay());
-    var map = {};
+    var span = Math.round((toDate(w[w.length - 1]) - sun) / 86400000) + 1;
+    var inPlan = {}, map = {};
+    w.forEach(function (k) { inPlan[k] = 1; });
     days.forEach(function (b) { map[b.getAttribute('data-td')] = b; });
-    for (var i = 0; i < 7; i++) {
+    wkGrid.innerHTML = '';
+    wkCells = [];
+    for (var i = 0; i < span; i++) {
       var cur = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() + i);
       var key = ymd(cur);
-      var row = map[key] || null;
-      var cls = 'td-wk-day';
-      if (i === 0) cls += ' is-sun';
-      if (!row) cls += ' is-off';
-      if (key === tk) cls += ' is-today';
+      var row = inPlan[key] ? map[key] : null;
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = cls;
-      btn.innerHTML = '<span class="td-wk-wd">' + WD1[i] + '</span>'
+      btn.className = 'td-wk-day' + (cur.getDay() === 0 ? ' is-sun' : '') + (row ? '' : ' is-off');
+      btn.innerHTML = '<span class="td-wk-wd">' + WD1[cur.getDay()] + '</span>'
         + '<span class="td-wk-dt">' + cur.getDate() + '</span>'
         + '<span class="td-wk-mk" aria-hidden="true"></span>';
       if (row) {
@@ -4300,103 +4336,69 @@ window.addEventListener('hashchange', openFromHash);
       }
       wkGrid.appendChild(btn);
     }
-    var wrap = document.getElementById('tdWeek');
-    if (!wkCells.length) { if (wrap) wrap.hidden = true; return; }
-    var rg = document.getElementById('tdWkRange');
-    if (rg) {
-      var a = wkCells[0].getAttribute('data-td').split('-');
-      var z = wkCells[wkCells.length - 1].getAttribute('data-td').split('-');
-      rg.innerHTML = (+a[1]) + '월 ' + (+a[2]) + '일 &ndash; ' + (+z[1]) + '월 ' + (+z[2]) + '일';
-    }
-    var tt = document.getElementById('tdWkTotal');
-    if (tt) tt.textContent = wkCells.length;
-  })();
+    builtIdx = wkIdx;
+  }
 
   function renderWeek() {
-    if (!wkCells.length) return;
+    if (!wkGrid || !weeks.length) return;
+    if (builtIdx !== wkIdx) buildWeekGrid();
+    var w = weeks[wkIdx];
     var n = 0, left = 0, missed = [];
     wkCells.forEach(function (c) {
       var key = c.getAttribute('data-td');
       var on = !!done[key];
       var future = key > tk;
       c.classList.toggle('is-done', on);
+      c.classList.toggle('is-today', key === tk);
       c.classList.toggle('is-future', future && !on);
       c.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (on) n++;
       else if (future) left++;
       else missed.push(c.querySelector('.td-wk-wd').textContent);
     });
+
+    var noEl = document.getElementById('tdWkNo');
+    if (noEl) noEl.textContent = (wkIdx + 1) + '주차';
+    var rgEl = document.getElementById('tdWkRange');
+    if (rgEl) rgEl.textContent = rangeLabel(wkIdx);
     var dn = document.getElementById('tdWkDone');
     if (dn) dn.textContent = n;
+    var tt = document.getElementById('tdWkTotal');
+    if (tt) tt.textContent = w.length;
+    if (prevBtn) prevBtn.disabled = wkIdx <= 0;
+    if (nextBtn) nextBtn.disabled = wkIdx >= weeks.length - 1;
+    if (subLabel) subLabel.textContent = (wkIdx + 1) + '주차 제출하기';
+
     var sb = document.getElementById('tdWkSub');
-    if (!sb) return;
-    if (missed.length) {
-      sb.innerHTML = '아직 표시하지 않은 날 <b>' + missed.length + '</b>일'
-        + (missed.length <= 3 ? ' &middot; ' + missed.join('&middot;') + '요일' : '')
-        + '. 네모를 눌러 표시하세요.';
-    } else if (left) {
-      sb.innerHTML = '여기까지 모두 읽으셨습니다. 이번 주 남은 날 ' + left + '일.';
-    } else {
-      sb.innerHTML = '이번 주를 모두 읽으셨습니다.';
+    if (sb) {
+      if (missed.length) {
+        sb.innerHTML = '아직 표시하지 않은 날 <b>' + missed.length + '</b>일'
+          + (missed.length <= 3 ? ' &middot; ' + missed.join('&middot;') + '요일' : '')
+          + '. 네모를 눌러 표시하세요.';
+      } else if (left && !n) {
+        sb.innerHTML = '아직 오지 않은 주입니다. 미리 읽으셨다면 표시해 두세요.';
+      } else if (left) {
+        sb.innerHTML = '여기까지 모두 읽으셨습니다. 남은 날 ' + left + '일.';
+      } else {
+        sb.innerHTML = '이 주를 모두 읽으셨습니다.';
+      }
     }
-  }
-
-  /* ----- 통독 제출 ----- */
-  var NAME_KEY = 'otReadingPlanName';
-  var nameEl = document.getElementById('tdName');
-  var weekEl = document.getElementById('tdWeekSel');
-  var subBtn = document.getElementById('tdSubmit');
-  var subLabel = document.getElementById('tdSubmitLabel');
-  var subNote = document.getElementById('tdSubmitNote');
-  var weekCountEl = document.getElementById('tdWeekCount');
-
-  function wkOpt(v) {
-    if (!weekEl) return null;
-    var found = null;
-    [].forEach.call(weekEl.options, function (o) { if (o.value === v) found = o; });
-    return found;
-  }
-  function wkTotal(v) {
-    var p = (v || '').split('|'), n = 0;
-    days.forEach(function (d) {
-      var k = d.getAttribute('data-td');
-      if (k >= p[0] && k <= p[1]) n++;
-    });
-    return n;
-  }
-  function wkDone(v) {
-    var p = (v || '').split('|'), n = 0;
-    Object.keys(done).forEach(function (k) { if (k >= p[0] && k <= p[1]) n++; });
-    return n;
-  }
-  function wkAttr(v, name) {
-    var o = wkOpt(v);
-    return o ? (o.getAttribute(name) || '') : '';
-  }
-
-  function syncSubmit() {
-    if (!weekEl) return;
-    var v = weekEl.value;
-    var n = wkDone(v);
-    if (subLabel) subLabel.textContent = wkAttr(v, 'data-n') + '주차 통독 제출하기';
-    if (weekCountEl) weekCountEl.textContent = n;
     if (subNote) {
       subNote.className = 'td-sub-note';
-      subNote.innerHTML = wkAttr(v, 'data-range') + ' &middot; 읽은 일수 <b id="tdWeekCount">'
-        + n + '</b>일 / ' + wkTotal(v) + '일이 함께 전달됩니다.';
-      weekCountEl = document.getElementById('tdWeekCount');
+      subNote.innerHTML = '한 주에 한 번 보내 주세요. 이름과 읽은 일수가 함께 전달됩니다.';
     }
   }
+  function syncSubmit() { renderWeek(); }
 
-  if (weekEl) {
-    var pick = weekEl.options[0].value;
-    [].forEach.call(weekEl.options, function (o) {
-      var q = o.value.split('|');
-      if (tk >= q[0]) pick = o.value;
-    });
-    weekEl.value = pick;
-    weekEl.addEventListener('change', syncSubmit);
+  function goWeek(d) {
+    var i = wkIdx + d;
+    if (i < 0 || i >= weeks.length) return;
+    wkIdx = i;
+    renderWeek();
   }
+  if (prevBtn) prevBtn.addEventListener('click', function () { goWeek(-1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { goWeek(1); });
+
   if (nameEl) {
     try { nameEl.value = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
     nameEl.addEventListener('change', function () {
@@ -4421,10 +4423,9 @@ window.addEventListener('hashchange', openFromHash);
         return;
       }
       try { localStorage.setItem(NAME_KEY, nm); } catch (e) {}
-      var wv = weekEl ? weekEl.value : '';
-      var cnt = wkDone(wv);
-      var tot = wkTotal(wv);
-      var mLabel = wkAttr(wv, 'data-send');
+      var cnt = wkDoneCount(wkIdx);
+      var tot = weeks[wkIdx].length;
+      var mLabel = sendLabel(wkIdx);
 
       if (SUBMIT.url && SUBMIT.nameField) {
         var u = SUBMIT.url + (SUBMIT.url.indexOf('?') > -1 ? '&' : '?') + 'usp=pp_url'
