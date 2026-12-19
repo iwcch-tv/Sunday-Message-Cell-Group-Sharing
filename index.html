@@ -699,6 +699,7 @@ main { padding: 0 0 50px; }
 .td-wk-when { flex: 1 1 auto; min-width: 0; text-align: center; }
 .td-wk-when b { font-family: "Noto Sans KR", sans-serif; font-size: 14px; font-weight: 800; color: var(--navy); }
 .td-wk-when i { font-style: normal; font-size: 11.5px; color: var(--ink-soft); margin-left: 5px; }
+.td-wk-span { font-size: 12px; font-weight: 700; color: var(--navy); text-align: center; margin: -4px 0 10px; word-break: keep-all; }
 .td-wk-send { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rule); }
 .td-wk-send .td-input { width: 100%; margin: 0 0 8px; }
 .td-wk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -865,6 +866,7 @@ main { padding: 0 0 50px; }
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
           </button>
         </div>
+        <p class="td-wk-span" id="tdWkSpan">&nbsp;</p>
         <div class="td-wk-grid" id="tdWkGrid"></div>
         <p class="td-wk-sub" id="tdWkSub">&nbsp;</p>
         <div class="td-wk-send">
@@ -4519,6 +4521,35 @@ window.addEventListener('hashchange', openFromHash);
     weeks[i].forEach(function (k) { if (done[k]) n++; });
     return n;
   }
+  /* 주차의 첫날 첫 책 ~ 마지막날 마지막 책으로 그 주 전체 범위를 만든다. */
+  var BOOK = {
+    '창': '창세기', '출': '출애굽기', '레': '레위기', '민': '민수기', '신': '신명기',
+    '수': '여호수아', '삿': '사사기', '룻': '룻기', '삼상': '사무엘상', '삼하': '사무엘하',
+    '왕상': '열왕기상', '왕하': '열왕기하', '대상': '역대상', '대하': '역대하',
+    '스': '에스라', '느': '느헤미야', '에': '에스더', '욥': '욥기', '시': '시편',
+    '잠': '잠언', '전': '전도서', '아': '아가', '사': '이사야', '렘': '예레미야',
+    '애': '예레미야애가', '겔': '에스겔', '단': '다니엘', '호': '호세아', '욜': '요엘',
+    '암': '아모스', '옵': '오바댜', '욘': '요나', '미': '미가', '나': '나훔',
+    '합': '하박국', '습': '스바냐', '학': '학개', '슥': '스가랴', '말': '말라기'
+  };
+  function dayText(k) {
+    var b = document.querySelector('.td-day[data-td="' + k + '"]');
+    var t = b && b.querySelector('.td-text');
+    return t ? t.textContent : '';
+  }
+  function bookPoint(seg, useLast) {
+    var m = String(seg).trim().match(/^(\S+)\s+(\d+)(?:\s*[\u2013\u2014-]\s*(\d+))?$/);
+    if (!m) return '';
+    var ch = useLast ? (m[3] || m[2]) : m[2];
+    return (BOOK[m[1]] || m[1]) + ' ' + ch + '\uc7a5';
+  }
+  function spanLabel(i) {
+    var w = weeks[i];
+    var head = dayText(w[0]).split('\u00B7')[0];
+    var tailParts = dayText(w[w.length - 1]).split('\u00B7');
+    var a = bookPoint(head, false), z = bookPoint(tailParts[tailParts.length - 1], true);
+    return (a && z) ? (a === z ? a : a + ' ~ ' + z) : '';
+  }
   function rangeLabel(i) {
     var w = weeks[i], a = w[0].split('-'), z = w[w.length - 1].split('-');
     return (+a[1]) + '월 ' + (+a[2]) + '일~' + ((+a[1]) === (+z[1]) ? '' : (+z[1]) + '월 ') + (+z[2]) + '일';
@@ -4585,6 +4616,11 @@ window.addEventListener('hashchange', openFromHash);
     if (noEl) noEl.textContent = (wkIdx + 1) + '주차';
     var rgEl = document.getElementById('tdWkRange');
     if (rgEl) rgEl.textContent = rangeLabel(wkIdx);
+    var spEl = document.getElementById('tdWkSpan');
+    if (spEl) {
+      var sp = spanLabel(wkIdx);
+      spEl.textContent = sp || '\u00A0';
+    }
     var dn = document.getElementById('tdWkDone');
     if (dn) dn.textContent = n;
     var tt = document.getElementById('tdWkTotal');
